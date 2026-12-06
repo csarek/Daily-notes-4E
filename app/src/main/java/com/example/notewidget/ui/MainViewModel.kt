@@ -33,6 +33,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var currentContent by mutableStateOf("")
         private set
 
+    /** Növekszik, ha a szerkesztőbe új tartalom került (másik nap vagy külső változás). */
+    var editorKey by mutableStateOf(0)
+        private set
+
+    private var loadedDate: LocalDate? = null
+
     /** Igaz, amíg az új nap jegyzete töltődik (ekkor a szerkesztő csak olvasható). */
     var isLoading by mutableStateOf(false)
         private set
@@ -57,7 +63,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             if (debounceMs > 0) delay(debounceMs)
             saveJob?.cancelAndJoin()
             flush()
-            currentContent = read(date)
+            val text = read(date)
+            if (date != loadedDate || text != currentContent) {
+                currentContent = text
+                loadedDate = date
+                editorKey++ // új szövegmező készül az új tartalommal
+            }
             isLoading = false
         }
     }
