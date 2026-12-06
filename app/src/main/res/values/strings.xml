@@ -7,4 +7,7 @@
     <string name="widget_title">Mai teend\u0151k</string>
     <string name="widget_empty">M\u00e9g nincsenek m\u00e1ra teend\u0151k.</string>
     <string name="widget_refresh">Friss\u00edt\u00e9s</string>
+    <string name="crash_title">Az el\u0151z\u0151 fut\u00e1s hib\u00e1t jelzett</string>
+    <string name="crash_copy">M\u00e1sol\u00e1s</string>
+    <string name="crash_close">Bez\u00e1r\u00e1s</string>
 </resources>

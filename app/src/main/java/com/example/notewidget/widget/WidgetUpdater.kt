@@ -13,7 +13,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.example.notewidget.data.NoteDate
 import com.example.notewidget.data.NoteFileManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -28,11 +31,19 @@ object WidgetUpdater {
     }
 
     /** A szöveget beírja minden widget állapotába, és újrarajzoltatja őket. */
-    suspend fun push(context: Context, text: String) {
-        val ids = GlanceAppWidgetManager(context).getGlanceIds(TodayNoteWidget::class.java)
-        ids.forEach { id ->
-            updateAppWidgetState(context, id) { prefs -> prefs[NOTE_KEY] = text }
-            TodayNoteWidget().update(context, id)
+    private val pushMutex = Mutex()
+
+    suspend fun push(context: Context, text: String) = pushMutex.withLock {
+        try {
+            val ids = GlanceAppWidgetManager(context).getGlanceIds(TodayNoteWidget::class.java)
+            ids.forEach { id ->
+                updateAppWidgetState(context, id) { prefs -> prefs[NOTE_KEY] = text }
+                TodayNoteWidget().update(context, id)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 

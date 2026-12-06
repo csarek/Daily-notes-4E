@@ -48,11 +48,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * A kiválasztott nap betöltése. Előbb elmenti a függő változtatást,
      * és ha közben új betöltés indul, a régit eldobja.
      */
-    private fun load() {
+    private fun load(debounceMs: Long = 0) {
         loadJob?.cancel()
         isLoading = true
         val date = selectedDate
         loadJob = viewModelScope.launch {
+            // Gyors váltásnál csak az utolsó nap töltődik be
+            if (debounceMs > 0) delay(debounceMs)
             saveJob?.cancelAndJoin()
             flush()
             currentContent = read(date)
@@ -66,7 +68,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun selectDate(date: LocalDate) {
         if (date == selectedDate) return
         selectedDate = date // a kijelölés azonnal látszik
-        load()
+        load(debounceMs = 80)
     }
 
     fun updateContent(text: String) {
@@ -90,7 +92,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         withContext(Dispatchers.IO + NonCancellable) {
             fileManager.saveNoteForDate(date, text)
             if (date == LocalDate.now().format(fmt)) {
-                WidgetUpdater.push(getApplication(), text)
+                try {
+                    WidgetUpdater.push(getApplication(), text)
+                } catch (e: Exception) {
+                    e.printStackTrace() // a widget hibája ne vigye el az appot
+                }
             }
         }
     }
