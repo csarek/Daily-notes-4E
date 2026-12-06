@@ -57,14 +57,10 @@ fun NoteEditorScreen(
     onContentChanged: (String) -> Unit,
     readOnly: Boolean = false
 ) {
-    var value by remember { mutableStateOf(TextFieldValue(content)) }
-
-    // Ha kívülről változik a tartalom (másik nap), frissítjük a mezőt
-    LaunchedEffect(content) {
-        if (value.text != content) {
-            value = TextFieldValue(content, TextRange(content.length))
-        }
-    }
+    // A mező csak induláskor veszi át a tartalmat (kurzor a végén). Másik napra váltáskor
+    // a hívó új mezőt hoz létre (key), így nem kell élő mezőben kívülről szöveget cserélni,
+    // ami a Compose-ban kivételt okozhat (OffsetMapping hiba).
+    var value by remember { mutableStateOf(TextFieldValue(content, TextRange(content.length))) }
 
     OutlinedTextField(
         value = value,
