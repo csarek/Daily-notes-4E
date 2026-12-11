@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.sp
 import java.io.File
+import kotlinx.coroutines.delay
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.notewidget.R
@@ -121,6 +123,18 @@ fun FolderSelectorScreen(fileManager: NoteFileManager, onFolderSelected: () -> U
 fun MainScreen(viewModel: MainViewModel) {
     val focusManager = LocalFocusManager.current
 
+    // A szövegmező cseréje (másik nap, kívülről módosult fájl) előtt elengedjük a fókuszt,
+    // és csak egy kis szünet után építjük újra a mezőt. Élő beviteli munkamenet alatt
+    // a Compose szövegmezője összeomolhat.
+    var shownKey by remember { mutableStateOf(viewModel.editorKey) }
+    LaunchedEffect(viewModel.editorKey) {
+        if (viewModel.editorKey != shownKey) {
+            focusManager.clearFocus(force = true)
+            delay(150)
+            shownKey = viewModel.editorKey
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         CompactWeekCalendar(
             selectedDate = viewModel.selectedDate,
@@ -140,11 +154,11 @@ fun MainScreen(viewModel: MainViewModel) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Box(modifier = Modifier.weight(1f)) {
-            key(viewModel.editorKey) {
+            key(shownKey) {
                 NoteEditorScreen(
                     content = viewModel.currentContent,
                     onContentChanged = { viewModel.updateContent(it) },
-                    readOnly = viewModel.isLoading
+                    readOnly = viewModel.isLoading || shownKey != viewModel.editorKey
                 )
             }
         }
