@@ -54,9 +54,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * A kiválasztott nap betöltése. Előbb elmenti a függő változtatást,
      * és ha közben új betöltés indul, a régit eldobja.
      */
-    private fun load(debounceMs: Long = 0) {
+    private fun load(debounceMs: Long = 0, showLoading: Boolean = true) {
         loadJob?.cancel()
-        isLoading = true
+        if (showLoading) isLoading = true
         val date = selectedDate
         loadJob = viewModelScope.launch {
             // Gyors váltásnál csak az utolsó nap töltődik be
@@ -74,7 +74,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Újraolvasás (pl. mappaválasztás vagy onResume után). */
-    fun reload() = load()
+    fun reload() = load(showLoading = false) // csendes frissítés: nincs villogás, ha nem változott a fájl
 
     fun selectDate(date: LocalDate) {
         if (date == selectedDate) return
