@@ -14,6 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,19 +37,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.sp
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.notewidget.R
 import com.example.notewidget.data.NoteFileManager
 import com.example.notewidget.ui.components.CompactWeekCalendar
+import com.example.notewidget.ui.components.DateJumpDialog
 import com.example.notewidget.ui.components.NoteEditorScreen
 import com.example.notewidget.widget.WidgetRefreshWorker
 
@@ -126,6 +134,7 @@ fun MainScreen(viewModel: MainViewModel) {
     // A szövegmező cseréje (másik nap, kívülről módosult fájl) előtt elengedjük a fókuszt,
     // és csak egy kis szünet után építjük újra a mezőt. Élő beviteli munkamenet alatt
     // a Compose szövegmezője összeomolhat.
+    var showPicker by remember { mutableStateOf(false) }
     var shownKey by remember { mutableStateOf(viewModel.editorKey) }
     LaunchedEffect(viewModel.editorKey) {
         if (viewModel.editorKey != shownKey) {
@@ -146,10 +155,44 @@ fun MainScreen(viewModel: MainViewModel) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = stringResource(R.string.date_label, viewModel.selectedDate.toString()),
-            style = MaterialTheme.typography.titleLarge
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.date_label, viewModel.selectedDate.toString()),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = {
+                    focusManager.clearFocus()
+                    viewModel.selectDate(LocalDate.now())
+                },
+                contentPadding = PaddingValues(horizontal = 12.dp)
+            ) {
+                Text(stringResource(R.string.today_button))
+            }
+            OutlinedButton(
+                onClick = { showPicker = true },
+                contentPadding = PaddingValues(horizontal = 14.dp)
+            ) {
+                Text(stringResource(R.string.calendar_button))
+            }
+        }
+
+        if (showPicker) {
+            DateJumpDialog(
+                initialDate = viewModel.selectedDate,
+                onDateChosen = { date ->
+                    focusManager.clearFocus()
+                    viewModel.selectDate(date)
+                },
+                onDismiss = { showPicker = false }
+            )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
