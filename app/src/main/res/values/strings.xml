@@ -10,4 +10,8 @@
     <string name="crash_title">Az el\u0151z\u0151 fut\u00e1s hib\u00e1t jelzett</string>
     <string name="crash_copy">M\u00e1sol\u00e1s</string>
     <string name="crash_close">Bez\u00e1r\u00e1s</string>
+    <string name="today_button">Ma</string>
+    <string name="calendar_button">Napt\u00e1r</string>
+    <string name="pick_ok">Ugr\u00e1s</string>
+    <string name="pick_cancel">M\u00e9gse</string>
 </resources>
