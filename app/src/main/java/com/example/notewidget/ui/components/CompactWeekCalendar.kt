@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +44,13 @@ fun CompactWeekCalendar(
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = dateToIndex(LocalDate.now()) - 3
     )
+
+    // Ha a kijelölt nap nincs a látható részen (pl. a naptárból ugrottunk oda), odagörgetünk
+    LaunchedEffect(selectedDate) {
+        val index = dateToIndex(selectedDate)
+        val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == index }
+        if (!visible) listState.scrollToItem((index - 3).coerceAtLeast(0))
+    }
 
     LazyRow(
         state = listState,
